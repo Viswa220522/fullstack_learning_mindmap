@@ -1,0 +1,505 @@
+
+<h2 class="sr-only">Interactive full-stack learning mind map covering Python backend with Django, JavaScript fundamentals, and React frontend — with expandable subtopics and progress tracking.</h2>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: var(--font-sans); }
+
+.map-wrap { padding: 1rem 0; }
+
+.section-tabs {
+  display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+  border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary);
+  color: var(--color-text-secondary); cursor: pointer; transition: all .15s;
+}
+.tab.active { border-color: var(--color-border-primary); color: var(--color-text-primary); background: var(--color-background-primary); }
+
+.progress-bar-wrap { margin-bottom: 1.5rem; }
+.progress-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+.topic-card {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: var(--color-background-primary);
+}
+.topic-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; cursor: pointer; user-select: none;
+  transition: background .15s;
+}
+.topic-header:hover { background: var(--color-background-secondary); }
+.topic-icon { font-size: 16px; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.topic-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.topic-prog { font-size: 12px; color: var(--color-text-secondary); margin-right: 6px; }
+.chevron { font-size: 12px; color: var(--color-text-tertiary); transition: transform .2s; }
+.chevron.open { transform: rotate(90deg); }
+
+.subtopics { display: none; padding: 0 14px 12px 14px; }
+.subtopics.open { display: block; }
+
+.sub-section { margin-bottom: 14px; }
+.sub-section-title {
+  font-size: 11px; font-weight: 500; color: var(--color-text-secondary);
+  text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 8px; padding-bottom: 4px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+
+.items-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px;
+}
+.item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 10px; border-radius: 6px;
+  border: 0.5px solid var(--color-border-tertiary);
+  cursor: pointer; transition: background .12s;
+  background: var(--color-background-secondary);
+}
+.item:hover { background: var(--color-background-primary); border-color: var(--color-border-secondary); }
+.item.done { opacity: .5; }
+.item.done .item-name { text-decoration: line-through; }
+.item-check {
+  width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0;
+  border: 1.5px solid var(--color-border-secondary);
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px; transition: all .15s;
+}
+.item.done .item-check { border-color: transparent; }
+.item-name { font-size: 13px; color: var(--color-text-primary); line-height: 1.4; }
+.item-tag {
+  font-size: 10px; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+  margin-left: auto; margin-top: 1px; flex-shrink: 0;
+}
+</style>
+
+<div class="map-wrap">
+  <div class="section-tabs" id="tabs"></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span id="prog-label">Overall progress</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<script>
+const DATA = {
+  python: {
+    label: "Python & Django",
+    color: "#3B7DD8",
+    icon: "🐍",
+    topics: [
+      {
+        title: "Python fundamentals",
+        icon: "📐",
+        sub: [
+          { heading: "Core syntax", items: ["Variables & data types","Strings & string methods","Numbers & math operators","Booleans & comparisons","Type casting"] },
+          { heading: "Control flow", items: ["if / elif / else","for loops","while loops","break & continue","pass statement"] },
+          { heading: "Functions", items: ["def keyword","Parameters & arguments","return statement","Default arguments","*args & **kwargs","Lambda functions","Recursion"] },
+          { heading: "Data structures", items: ["Lists & list methods","Tuples","Dictionaries & dict methods","Sets","List comprehensions","Dict comprehensions","Nested structures"] },
+          { heading: "OOP", items: ["Classes & objects","__init__ method","Instance vs class variables","Inheritance","super()","Encapsulation","Polymorphism","Magic methods (dunder)"] },
+          { heading: "Error handling", items: ["try / except / finally","Raising exceptions","Custom exceptions","Exception hierarchy"] },
+          { heading: "Modules & files", items: ["import & from import","Standard library (os, sys, math, datetime)","File read/write","with statement","JSON handling","CSV handling"] },
+          { heading: "Advanced Python", items: ["Decorators","Generators & yield","Iterators","Context managers","Virtual environments","pip & packages","requirements.txt"] }
+        ]
+      },
+      {
+        title: "Web & HTTP basics",
+        icon: "🌐",
+        sub: [
+          { heading: "How the web works", items: ["Client–server model","HTTP request & response","HTTP methods (GET, POST, PUT, DELETE, PATCH)","Status codes (200, 201, 400, 401, 403, 404, 500)","Headers & body","Cookies & sessions","HTTPS & SSL"] },
+          { heading: "APIs", items: ["REST architecture","Endpoints & routes","Request params & query strings","JSON request/response","API testing with Postman","Authentication headers"] }
+        ]
+      },
+      {
+        title: "Django core",
+        icon: "🎸",
+        sub: [
+          { heading: "Setup", items: ["Install Django","django-admin startproject","python manage.py startapp","Project structure","settings.py","manage.py commands","Virtual environment"] },
+          { heading: "MVT pattern", items: ["Model layer","View layer","Template layer","urls.py routing","URL patterns & path()","Include & namespacing"] },
+          { heading: "Models & ORM", items: ["Model fields (CharField, IntegerField, etc.)","ForeignKey & relationships","ManyToManyField","OneToOneField","Migrations (makemigrations, migrate)","QuerySets","filter(), exclude(), get()","order_by(), values()","F() and Q() objects","__str__ method"] },
+          { heading: "Views", items: ["Function-based views (FBV)","Class-based views (CBV)","HttpRequest & HttpResponse","Redirect & reverse()","render() shortcut","get_object_or_404()","ListView & DetailView","CreateView & UpdateView","DeleteView"] },
+          { heading: "Templates", items: ["Template syntax {{ }}","Template tags {% %}","Extending templates","Template inheritance","Filters","Custom template tags","Static files","Template loading"] },
+          { heading: "Forms", items: ["forms.Form","forms.ModelForm","Form validation","cleaned_data","CSRF protection","File uploads","Form rendering in templates"] },
+          { heading: "Admin panel", items: ["django.contrib.admin","Registering models","ModelAdmin class","list_display & search_fields","Inline models","Admin actions"] }
+        ]
+      },
+      {
+        title: "Django REST framework",
+        icon: "🔌",
+        sub: [
+          { heading: "DRF basics", items: ["Install djangorestframework","Serializers","ModelSerializer","APIView","GenericAPIView","ViewSets","Routers"] },
+          { heading: "Authentication & permissions", items: ["SessionAuthentication","TokenAuthentication","JWT (djangorestframework-simplejwt)","IsAuthenticated","IsAdminUser","Custom permissions"] },
+          { heading: "API features", items: ["Pagination","Filtering (django-filter)","Search & ordering","Throttling","Versioning","CORS (django-cors-headers)"] }
+        ]
+      },
+      {
+        title: "Database",
+        icon: "🗄️",
+        sub: [
+          { heading: "SQL basics", items: ["SELECT, FROM, WHERE","INSERT, UPDATE, DELETE","JOINs (INNER, LEFT, RIGHT)","GROUP BY & HAVING","Indexes","Primary & foreign keys","Transactions"] },
+          { heading: "PostgreSQL", items: ["Install & setup","Connect Django to PostgreSQL","psycopg2","pgAdmin basics","Database migrations in production"] },
+          { heading: "Advanced ORM", items: ["select_related()","prefetch_related()","annotate() & aggregate()","Raw SQL queries","Database transactions in Django","Signals (post_save, pre_save)"] }
+        ]
+      },
+      {
+        title: "Authentication",
+        icon: "🔐",
+        sub: [
+          { heading: "Django auth", items: ["User model","Login & logout views","Permission system","Groups","@login_required","password hashing"] },
+          { heading: "JWT auth", items: ["Access & refresh tokens","Token expiry","Storing tokens","Protecting endpoints","Custom user model"] },
+          { heading: "OAuth / social auth", items: ["django-allauth","Google OAuth","GitHub OAuth","Social account model"] }
+        ]
+      },
+      {
+        title: "Testing",
+        icon: "🧪",
+        sub: [
+          { heading: "Django testing", items: ["TestCase class","Client for HTTP testing","Testing models","Testing views","Testing API endpoints","Factory Boy (test data)","Coverage.py"] }
+        ]
+      },
+      {
+        title: "Deployment",
+        icon: "🚀",
+        sub: [
+          { heading: "Production setup", items: ["DEBUG=False","Environment variables (.env)","python-decouple","Allowed hosts","Static files (collectstatic)","WhiteNoise"] },
+          { heading: "Servers", items: ["Gunicorn","Nginx basics","Systemd service","SSL with Certbot"] },
+          { heading: "Cloud / services", items: ["Railway / Render / Heroku","AWS EC2 basics","AWS S3 for media files","Redis (caching & Celery)","Celery (background tasks)","docker basics"] }
+        ]
+      }
+    ]
+  },
+  javascript: {
+    label: "JavaScript",
+    color: "#D4A520",
+    icon: "⚡",
+    topics: [
+      {
+        title: "JS fundamentals",
+        icon: "📝",
+        sub: [
+          { heading: "Basics", items: ["var, let, const","Data types (string, number, boolean, null, undefined, symbol)","Type coercion","Template literals","String methods","Number methods","Math object","typeof operator"] },
+          { heading: "Operators", items: ["Arithmetic operators","Comparison (== vs ===)","Logical operators (&&, ||, !)","Nullish coalescing (??)","Optional chaining (?.)","Ternary operator","Spread (...) operator","Destructuring"] },
+          { heading: "Control flow", items: ["if / else if / else","switch statement","for loop","while / do-while","for...of","for...in","break & continue"] },
+          { heading: "Functions", items: ["Function declaration","Function expression","Arrow functions =>","Default parameters","Rest parameters","Closures","IIFE","Higher-order functions","call(), apply(), bind()"] },
+          { heading: "Arrays", items: ["Array methods: push, pop, shift, unshift","map()","filter()","reduce()","find() & findIndex()","forEach()","some() & every()","flat() & flatMap()","splice() & slice()","Array destructuring","Spread with arrays"] },
+          { heading: "Objects", items: ["Object literals","Accessing properties (dot & bracket)","Object methods","this keyword","Object destructuring","Spread with objects","Object.keys(), values(), entries()","Object.assign()","Prototype chain","JSON.parse() & JSON.stringify()"] }
+        ]
+      },
+      {
+        title: "ES6+ features",
+        icon: "✨",
+        sub: [
+          { heading: "Modern JS", items: ["Classes & inheritance","Modules (import / export)","default & named exports","Symbol","WeakMap & WeakSet","Generators","Iterators","Proxy & Reflect","Dynamic import()","Logical assignment (&&=, ||=, ??=)","Array.from() & Array.of()","Object shorthand","Computed property names"] }
+        ]
+      },
+      {
+        title: "Async JavaScript",
+        icon: "⏳",
+        sub: [
+          { heading: "Async concepts", items: ["Event loop","Call stack","Task queue","Microtask queue","Callbacks","Callback hell","Promises","Promise.all(), race(), allSettled()","async / await","try/catch with async","Fetch API","Error handling in async code"] }
+        ]
+      },
+      {
+        title: "DOM manipulation",
+        icon: "🌳",
+        sub: [
+          { heading: "HTML DOM", items: ["document.getElementById()","querySelector() & querySelectorAll()","innerHTML & textContent","createElement()","appendChild() & insertBefore()","removeChild()","classList (add, remove, toggle)","setAttribute() & getAttribute()","style property","data-* attributes"] },
+          { heading: "Events", items: ["addEventListener()","Event object (e)","e.preventDefault()","e.stopPropagation()","Event bubbling & capturing","Event delegation","Mouse events (click, dblclick, mouseover, mouseout)","Keyboard events (keydown, keyup, keypress)","Form events (submit, change, input, focus, blur)","Window events (load, resize, scroll, DOMContentLoaded)"] },
+          { heading: "Browser APIs", items: ["localStorage","sessionStorage","fetch API","setTimeout & setInterval","clearTimeout & clearInterval","navigator object","window.location","History API","Intersection Observer","Geolocation API"] }
+        ]
+      },
+      {
+        title: "HTML — every tag",
+        icon: "🏷️",
+        sub: [
+          { heading: "Document structure", items: ["<!DOCTYPE html>","<html>","<head>","<body>","<meta>","<title>","<link>","<script>","<style>","<base>"] },
+          { heading: "Text content", items: ["<h1> to <h6>","<p>","<span>","<strong>","<em>","<b>","<i>","<u>","<s>","<mark>","<small>","<sup> & <sub>","<br>","<hr>","<pre>","<code>","<blockquote>","<q>","<abbr>","<cite>","<address>"] },
+          { heading: "Lists", items: ["<ul>","<ol>","<li>","<dl>","<dt>","<dd>"] },
+          { heading: "Links & media", items: ["<a> (href, target, rel)","<img> (src, alt, width, height)","<video> (src, controls, autoplay, loop, muted)","<audio> (src, controls)","<source>","<figure>","<figcaption>","<picture>","<iframe>","<embed>","<object>"] },
+          { heading: "Tables", items: ["<table>","<thead>","<tbody>","<tfoot>","<tr>","<th>","<td>","<caption>","colspan & rowspan","<colgroup> & <col>"] },
+          { heading: "Forms", items: ["<form> (action, method, enctype)","<input> types: text, email, password, number, date, time, checkbox, radio, file, range, color, hidden, submit, reset","<textarea>","<select>","<option>","<optgroup>","<label> (for attribute)","<button>","<fieldset>","<legend>","<datalist>","<output>","Form attributes: name, id, placeholder, required, disabled, readonly, autofocus, autocomplete, pattern, min, max, step"] },
+          { heading: "Semantic / layout", items: ["<header>","<nav>","<main>","<section>","<article>","<aside>","<footer>","<div>","<details>","<summary>","<dialog>","<template>","<slot>"] }
+        ]
+      },
+      {
+        title: "CSS essentials",
+        icon: "🎨",
+        sub: [
+          { heading: "Core CSS", items: ["Selectors (element, class, id, attribute)","Pseudo-classes (:hover, :focus, :nth-child, :not)","Pseudo-elements (::before, ::after)","Specificity & cascade","Box model (margin, border, padding, content)","display (block, inline, inline-block, none)","position (static, relative, absolute, fixed, sticky)","z-index","overflow"] },
+          { heading: "Layout", items: ["Flexbox (flex-direction, justify-content, align-items, flex-wrap, gap)","CSS Grid (grid-template-columns, grid-template-rows, grid-area, gap)","CSS variables (--var-name)","calc()","clamp()","Media queries","Responsive design","Mobile-first approach"] },
+          { heading: "Visual", items: ["color & background-color","background-image & gradients","border & border-radius","box-shadow & text-shadow","opacity & visibility","transition","animation & @keyframes","transform (translate, scale, rotate)","cursor"] }
+        ]
+      },
+      {
+        title: "Tools & ecosystem",
+        icon: "🛠️",
+        sub: [
+          { heading: "Developer tools", items: ["Browser DevTools","Console methods (log, warn, error, table, group)","Debugger statement","Chrome breakpoints","Network tab","Performance tab"] },
+          { heading: "Node.js basics", items: ["What is Node.js","npm & package.json","node_modules","npm install / uninstall","npm scripts","Express.js basics","require() vs import"] },
+          { heading: "Build tools", items: ["Vite","Webpack basics","Babel","ESLint","Prettier","Git & GitHub basics","npm version scripts"] }
+        ]
+      }
+    ]
+  },
+  react: {
+    label: "React",
+    color: "#2BAAD4",
+    icon: "⚛️",
+    topics: [
+      {
+        title: "React fundamentals",
+        icon: "🔵",
+        sub: [
+          { heading: "Core concepts", items: ["What is React & why use it","Virtual DOM","JSX syntax","JSX expressions {}","JSX vs HTML differences","Fragments (<> </>)","Rendering elements","ReactDOM.createRoot()","StrictMode"] },
+          { heading: "Components", items: ["Functional components","Component naming conventions","Props","Props destructuring","children prop","Default props","PropTypes","Component composition","Conditional rendering (&&, ternary)","Lists & keys"] }
+        ]
+      },
+      {
+        title: "Hooks",
+        icon: "🪝",
+        sub: [
+          { heading: "Built-in hooks", items: ["useState","useEffect","useContext","useRef","useReducer","useMemo","useCallback","useLayoutEffect","useId","useImperativeHandle","useDebugValue","useDeferredValue","useTransition","useSyncExternalStore","useInsertionEffect"] },
+          { heading: "Hook rules", items: ["Only call at top level","Only call in React functions","Rules of hooks linter","Custom hooks (use prefix)","Extracting logic into hooks"] }
+        ]
+      },
+      {
+        title: "State management",
+        icon: "🗂️",
+        sub: [
+          { heading: "Component state", items: ["useState basics","Updating objects in state","Updating arrays in state","State immutability","Lifting state up","Derived state","Controlled vs uncontrolled components"] },
+          { heading: "Context API", items: ["createContext()","useContext()","Context Provider","Context Consumer","When to use context","Performance considerations"] },
+          { heading: "External libraries", items: ["Redux Toolkit (RTK)","Zustand","Jotai","Recoil","TanStack Query (server state)","SWR"] }
+        ]
+      },
+      {
+        title: "Forms in React",
+        icon: "📋",
+        sub: [
+          { heading: "Form handling", items: ["Controlled inputs","onChange handler","Form submission","e.preventDefault()","Form validation","React Hook Form","Zod schema validation","Formik basics"] }
+        ]
+      },
+      {
+        title: "React Router",
+        icon: "🗺️",
+        sub: [
+          { heading: "Routing", items: ["react-router-dom install","<BrowserRouter>","<Routes> & <Route>","<Link> & <NavLink>","useNavigate()","useParams()","useLocation()","useSearchParams()","Nested routes","Protected routes","Lazy loading routes","404 page"] }
+        ]
+      },
+      {
+        title: "Data fetching",
+        icon: "📡",
+        sub: [
+          { heading: "Fetching patterns", items: ["fetch() in useEffect","axios library","Loading & error states","Abort controller (cleanup)","TanStack Query (useQuery, useMutation)","SWR","Optimistic updates","Caching strategies","Infinite scroll / pagination"] }
+        ]
+      },
+      {
+        title: "Styling in React",
+        icon: "💅",
+        sub: [
+          { heading: "Styling options", items: ["CSS modules","Styled-components","Emotion","Tailwind CSS","clsx library","Inline styles","CSS-in-JS","shadcn/ui components","Radix UI"] }
+        ]
+      },
+      {
+        title: "Performance",
+        icon: "⚡",
+        sub: [
+          { heading: "Optimisation", items: ["React.memo","useMemo","useCallback","Lazy & Suspense","Code splitting","Virtualization (react-window)","Profiler API","Avoiding unnecessary renders","Key prop importance"] }
+        ]
+      },
+      {
+        title: "Testing React",
+        icon: "🧪",
+        sub: [
+          { heading: "Testing tools", items: ["Jest basics","React Testing Library","render() & screen","fireEvent & userEvent","Testing hooks","Mocking fetch calls","Snapshot testing","Vitest"] }
+        ]
+      },
+      {
+        title: "Next.js (bonus)",
+        icon: "▲",
+        sub: [
+          { heading: "Next.js basics", items: ["File-based routing","App Router vs Pages Router","Server components","Client components","Server actions","getStaticProps","getServerSideProps","API routes","Image & Link components","Metadata API","Deployment to Vercel"] }
+        ]
+      }
+    ]
+  }
+};
+
+const SECTION_COLORS = { python: "#3B7DD8", javascript: "#D4A520", react: "#2BAAD4" };
+const CHECK_COLORS   = { python: "#3B7DD8", javascript: "#D4A520", react: "#2BAAD4" };
+
+let activeSection = "python";
+let checked = JSON.parse(localStorage.getItem("fsmap_v1") || "{}");
+// fallback: use in-memory if storage fails
+let memChecked = {};
+
+function save() {
+  try { localStorage.setItem("fsmap_v1", JSON.stringify(checked)); } catch(e) { memChecked = {...checked}; }
+}
+function load() {
+  try { return JSON.parse(localStorage.getItem("fsmap_v1") || "{}"); } catch(e) { return memChecked; }
+}
+checked = load();
+
+function key(section, topicIdx, subIdx, itemIdx) {
+  return `${section}_${topicIdx}_${subIdx}_${itemIdx}`;
+}
+
+function countSection(section) {
+  const data = DATA[section];
+  let total = 0, done = 0;
+  data.topics.forEach((t, ti) => {
+    t.sub.forEach((s, si) => {
+      s.items.forEach((item, ii) => {
+        total++;
+        if (checked[key(section, ti, si, ii)]) done++;
+      });
+    });
+  });
+  return { total, done };
+}
+
+function countAll() {
+  let total = 0, done = 0;
+  Object.keys(DATA).forEach(sec => {
+    const c = countSection(sec);
+    total += c.total; done += c.done;
+  });
+  return { total, done };
+}
+
+function updateProgress() {
+  const { total, done } = countAll();
+  const pct = total === 0 ? 0 : Math.round(done / total * 100);
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-fill").style.background = SECTION_COLORS[activeSection];
+  document.getElementById("prog-pct").textContent = pct + "%";
+
+  const { done: sd, total: st } = countSection(activeSection);
+  document.getElementById("prog-label").textContent =
+    `${DATA[activeSection].label}: ${sd}/${st} concepts done · total ${done}/${total}`;
+
+  document.querySelectorAll(".tab").forEach(t => {
+    const sec = t.dataset.sec;
+    const { done: d, total: tot } = countSection(sec);
+    t.textContent = `${DATA[sec].icon} ${DATA[sec].label} (${d}/${tot})`;
+  });
+}
+
+function renderTabs() {
+  const wrap = document.getElementById("tabs");
+  wrap.innerHTML = "";
+  Object.keys(DATA).forEach(sec => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (sec === activeSection ? " active" : "");
+    btn.dataset.sec = sec;
+    const { done, total } = countSection(sec);
+    btn.textContent = `${DATA[sec].icon} ${DATA[sec].label} (${done}/${total})`;
+    btn.onclick = () => { activeSection = sec; renderAll(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderSection(section) {
+  const data = DATA[section];
+  const color = SECTION_COLORS[section];
+  let html = "";
+
+  data.topics.forEach((topic, ti) => {
+    const { total, done } = (() => {
+      let t = 0, d = 0;
+      topic.sub.forEach((s, si) => s.items.forEach((_, ii) => { t++; if(checked[key(section,ti,si,ii)]) d++; }));
+      return { total: t, done: d };
+    })();
+
+    html += `<div class="topic-card">
+      <div class="topic-header" onclick="toggleTopic(this)">
+        <div class="topic-icon" style="background:${color}18;color:${color}">${topic.icon}</div>
+        <span class="topic-title">${topic.title}</span>
+        <span class="topic-prog">${done}/${total}</span>
+        <span class="chevron">›</span>
+      </div>
+      <div class="subtopics">`;
+
+    topic.sub.forEach((sub, si) => {
+      html += `<div class="sub-section">
+        <div class="sub-section-title">${sub.heading}</div>
+        <div class="items-grid">`;
+      sub.items.forEach((item, ii) => {
+        const k = key(section, ti, si, ii);
+        const isDone = !!checked[k];
+        html += `<div class="item${isDone?" done":""}" onclick="toggleItem('${k}','${color}',this)">
+          <div class="item-check" style="${isDone?`background:${color};border-color:${color}`:""}">
+            ${isDone?`<i class="ti ti-check" style="font-size:10px;color:#fff" aria-hidden="true"></i>`:""}
+          </div>
+          <span class="item-name">${item}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  return html;
+}
+
+function toggleTopic(header) {
+  const subtopics = header.nextElementSibling;
+  const chevron = header.querySelector(".chevron");
+  subtopics.classList.toggle("open");
+  chevron.classList.toggle("open");
+}
+
+function toggleItem(k, color, el) {
+  checked[k] = !checked[k];
+  save();
+  const isDone = checked[k];
+  el.classList.toggle("done", isDone);
+  const box = el.querySelector(".item-check");
+  if (isDone) {
+    box.style.background = color;
+    box.style.borderColor = color;
+    box.innerHTML = `<i class="ti ti-check" style="font-size:10px;color:#fff" aria-hidden="true"></i>`;
+  } else {
+    box.style.background = "";
+    box.style.borderColor = "";
+    box.innerHTML = "";
+  }
+  updateProgress();
+
+  const header = el.closest(".topic-card").querySelector(".topic-header");
+  const secKey = activeSection;
+  const card = el.closest(".topic-card");
+  const topicIdx = [...document.querySelectorAll(".topic-card")].indexOf(card);
+  const { done, total } = (() => {
+    let t = 0, d = 0;
+    const topic = DATA[secKey].topics[topicIdx];
+    if (!topic) return { done:0, total:0 };
+    topic.sub.forEach((s, si) => s.items.forEach((_, ii) => {
+      t++;
+      if(checked[key(secKey,topicIdx,si,ii)]) d++;
+    }));
+    return { done: d, total: t };
+  })();
+  header.querySelector(".topic-prog").textContent = `${done}/${total}`;
+}
+
+function renderAll() {
+  renderTabs();
+  document.getElementById("content").innerHTML = renderSection(activeSection);
+  updateProgress();
+}
+
+renderAll();
+</script>
